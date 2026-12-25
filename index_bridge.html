@@ -6860,12 +6860,12 @@ root.style.removeProperty('--glow-main');
 var themeLite = false;
 var nsLast = null, nsReady = false;
 // tells the Android shell the main-space accent (for its start screen) and that the first screen is drawn
-function nativeSplashSync() {
+function nativeSplashSync(ui0) {
 try {
 if (!(window.AnchorNative && AnchorNative.setAccent)) return;
 if (cfg) { var a = cfg.theme && cfg.theme.accent, v = validHex(a) ? String(a).toLowerCase() : '';
 if (v !== nsLast) { nsLast = v; AnchorNative.setAccent(v); } }
-if (!nsReady && AnchorNative.ready) { nsReady = true; requestAnimationFrame(function () { requestAnimationFrame(function () { try { AnchorNative.ready(); } catch (e) {} }); }); }
+if (!nsReady && ui0 !== 'boot' && AnchorNative.ready) { nsReady = true; requestAnimationFrame(function () { requestAnimationFrame(function () { try { AnchorNative.ready(); } catch (e) {} }); }); }
 } catch (e) {}
 }
 function applyTheme(hex, smooth) {
@@ -8827,7 +8827,7 @@ $('#wiz').hidden = !showWiz;
 if (showWiz) renderWiz();
 updateInert();
 }
-nativeSplashSync();
+nativeSplashSync(ui);
 if (ui !== 'app') return;
 ensureSnaps();
 applyTheme(cfg.theme && cfg.theme.accent); spColors();
