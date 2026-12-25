@@ -1772,6 +1772,8 @@ background: color-mix(in srgb, var(--surface) 85%, transparent); color: var(--fg
 .intro.fast .intro-logo { animation-duration: .5s; animation-delay: .05s; }
 .intro.fast .intro-sub { animation-duration: .35s; animation-delay: .4s; }
 .intro.fast { transition-duration: .35s; }
+.intro.hold .intro-logo, .intro.hold .intro-sub { animation-play-state: paused; }
+body.booting .tpill, body.booting .tpill.tfloat { visibility: hidden !important; }
 .intro.still .intro-logo { transform: none; animation: none; }
 .intro.still .intro-sub { opacity: 1; animation: none; }
 @keyframes introUp { to { transform: translateY(0); } }
@@ -6865,7 +6867,6 @@ try {
 if (!(window.AnchorNative && AnchorNative.setAccent)) return;
 if (cfg) { var a = cfg.theme && cfg.theme.accent, v = validHex(a) ? String(a).toLowerCase() : '';
 if (v !== nsLast) { nsLast = v; AnchorNative.setAccent(v); } }
-if (!nsReady && ui0 !== 'boot' && AnchorNative.ready) { nsReady = true; requestAnimationFrame(function () { requestAnimationFrame(function () { try { AnchorNative.ready(); } catch (e) {} }); }); }
 } catch (e) {}
 }
 function applyTheme(hex, smooth) {
@@ -8819,6 +8820,7 @@ $('#boot').hidden = ui !== 'boot';
 var bt = resetting ? 'стираю данные' : 'подключаю журнал';
 $('#bootTxt').textContent = LANG !== 'ru' && dictOf(LANG)[bt] ? dictOf(LANG)[bt] : bt;
 $('#app').hidden = ui !== 'app';
+document.body.classList.toggle('booting', ui === 'boot');
 var showWiz = ui === 'wiz';
 if (ui === 'app') maybeWhatsNew();
 if (showWiz !== wizOpen) {
@@ -16969,7 +16971,19 @@ var fast = el.classList.contains('fast');
 introHTML = el.outerHTML.replace(' fast', '');
 try { localStorage.setItem('fundament-launched', '1'); } catch (e) {}
 if (reduce) el.classList.add('still');
+var started = false;
+// the INND intro starts when the Android start screen (three blocks) is gone, so the two play one after another
+function goIntro() {
+if (started) return; started = true;
+el.classList.remove('hold');
 setTimeout(function () { el.classList.add('out'); if (!reduce) revealBlocks(null); setTimeout(function () { el.remove(); }, 500); }, reduce ? 400 : fast ? 1150 : 2400);
+}
+window.__splashGone = goIntro;
+if (window.AnchorNative && typeof AnchorNative.ready === 'function') {
+el.classList.add('hold');
+setTimeout(goIntro, 7000);
+requestAnimationFrame(function () { requestAnimationFrame(function () { try { AnchorNative.ready(); } catch (e) { goIntro(); } }); });
+} else goIntro();
 })();
 (function () {
 var sp = false, ok = false, drag = false, x0 = 0, y0 = 0, t0 = 0, dx = 0, stripEnd = true;
