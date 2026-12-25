@@ -7276,19 +7276,17 @@ function loadScript(src) { return new Promise(function (res, rej) { var sc = doc
 function fbLoad() { var b = 'https://www.gstatic.com/firebasejs/10.12.2/'; return loadScript(b + 'firebase-app-compat.js').then(function () { return loadScript(b + 'firebase-auth-compat.js'); }).then(function () { return loadScript(b + 'firebase-firestore-compat.js'); }); }
 function inAppBrowser() { return /Instagram|FBAN|FBAV|FB_IAB|Telegram|TikTok|musical_ly|Line\/|Snapchat|Twitter|LinkedInApp|VKAndroidApp|; wv\)/i.test(navigator.userAgent || ''); }
 var ngRes = null, ngRej = null;
-function ngDbg(m) { try { AnchorNative.toast && AnchorNative.toast(String(m).slice(0, 160)); } catch (e) {} }
 function nativeGoogleToken() { return new Promise(function (res, rej) { ngRes = res; ngRej = rej; try { AnchorNative.googleSignIn(); } catch (e) { ngRes = ngRej = null; rej({ code: 'native-fail' }); } }); }
-window.__nativeGoogle = function (tok) { ngDbg('Google: токен получен'); var f = ngRes; ngRes = ngRej = null; if (f) f(tok); };
-window.__nativeGoogleErr = function (code) { ngDbg('Google: ошибка ' + code); var r = ngRej; ngRes = ngRej = null; if (r) r({ code: code || 'native-fail' }); };
+window.__nativeGoogle = function (tok) { var f = ngRes; ngRes = ngRej = null; if (f) f(tok); };
+window.__nativeGoogleErr = function (code) { var r = ngRej; ngRes = ngRej = null; if (r) r({ code: code || 'native-fail' }); };
 function hasNativeGoogle() { try { return !!(window.AnchorNative && AnchorNative.googleSignIn); } catch (e) { return false; } }
 function fbSignIn(btn, msgEl) {
 if (hasNativeGoogle()) {
 if (btn) btn.disabled = true;
 authLang();
-return nativeGoogleToken().then(function (tok) { return fbAuth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(tok)); }).then(function () { ngDbg('Firebase: вход принят'); try { lsSet('fundament-nologin', '0'); } catch (e) {} if (btn) btn.disabled = false; }, function (err) {
-ngDbg('Firebase: ' + ((err && (err.code || err.message)) || '?'));
+return nativeGoogleToken().then(function (tok) { return fbAuth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(tok)); }).then(function () { try { lsSet('fundament-nologin', '0'); } catch (e) {} if (btn) btn.disabled = false; }, function (err) {
 if (btn) btn.disabled = false;
-if (msgEl) msgEl.textContent = (err && err.code === 'cancelled') ? '' : NT('Не получилось войти. Попробуй ещё раз.', 'Could not sign in. Try again.', 'Nie udało się zalogować. Spróbuj ponownie.') + ' [' + String((err && (err.code || err.message)) || '?').slice(0, 120) + ']';
+if (msgEl) msgEl.textContent = (err && err.code === 'cancelled') ? '' : NT('Не получилось войти. Попробуй ещё раз.', 'Could not sign in. Try again.', 'Nie udało się zalogować. Spróbuj ponownie.');
 throw err;
 });
 }
