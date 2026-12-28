@@ -1401,6 +1401,10 @@ body.eco .tsh-bk { background: rgba(2,5,4,.72); }
 .tsh-cat.on { border-color: var(--accent); color: var(--accent); }
 @media (hover: hover) { .tsh-cat:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--tsh-line)); } }
 .tsh-top.hb .tsh-ttl { padding-left: 44px; }
+.tsh-top.hc .tsh-ttl { padding-left: 0; }
+.tsh-copy { transition: border-color .25s, color .25s, background-color .25s; }
+.tsh-copy.on { border-color: color-mix(in srgb, var(--accent) 70%, transparent); color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--tsh-el)); }
+.tsh-copy.empty { opacity: .35; pointer-events: none; }
 .tsh-back { flex: none; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--tsh-line); background: var(--tsh-el); color: #aab0ae; display: inline-flex; align-items: center; justify-content: center; padding: 0; transition: border-color .25s; }
 .tsh-back svg { width: 18px; height: 18px; }
 .tsh-back:active { border-color: var(--accent); }
@@ -8866,6 +8870,20 @@ else if (legacy(t)) flash();
 }, true);
 ['pointerdown', 'mousedown'].forEach(function (n) { document.addEventListener(n, function (e) { if (e.target.closest && e.target.closest('[data-notecopy]')) e.preventDefault(); }); });
 })();
+(function () {
+// copy button in the top left corner of the task's note sheet
+function legacy(t) { var x = document.createElement('textarea'); x.value = t; x.setAttribute('readonly', ''); x.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0'; document.body.appendChild(x); x.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} x.remove(); return ok; }
+document.addEventListener('click', function (e) {
+var b = e.target.closest && e.target.closest('[data-tscopy]'); if (!b) return;
+e.stopPropagation(); e.preventDefault();
+var root = b.closest('.tsh-top'), ta = root && root.parentNode.querySelector('[data-ts-note]'), t = ta ? ta.value : ''; if (!t.trim()) return;
+var flash = function () { b.classList.add('on'); tshToast(ts.card, L3('Скопировано', 'Copied', 'Skopiowano')); clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove('on'); }, 1400); try { if (navigator.vibrate) navigator.vibrate(12); } catch (x) {} };
+if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(flash, function () { if (legacy(t)) flash(); });
+else if (legacy(t)) flash();
+}, true);
+['pointerdown', 'mousedown'].forEach(function (n) { document.addEventListener(n, function (e) { if (e.target.closest && e.target.closest('[data-tscopy]')) { e.preventDefault(); e.stopPropagation(); } }, true); });
+document.addEventListener('input', function (e) { var ta = e.target; if (!ta.matches || !ta.matches('[data-ts-note]')) return; var b = ta.parentNode.querySelector('[data-tscopy]'); if (b) b.classList.toggle('empty', !ta.value.trim()); });
+})();
 $('#noteToggle').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.click(); } });
 $('#noteToggle').addEventListener('click', function () {
 noteOpen = !noteOpen;
@@ -11678,8 +11696,8 @@ document.addEventListener('focusin', kbLate); document.addEventListener('focusou
 }
 }
 function tsFit(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, 140) + 'px'; }
-function tsTop(title, back, pickCat) {
-return '<div class="tsh-top' + (back ? ' hb' : '') + '" style="--k:' + (back ? 0 : 5) + '">' + (pickCat ? '<button type="button" class="tsh-ttl tsh-ttlb" data-ts="cat" aria-label="Сменить категорию">' + esc(title) + '</button>' : '<span class="tsh-ttl">' + esc(title) + '</span>') + (back ? '<button type="button" class="tsh-back" data-ts="back" aria-label="Назад">' + TS_BACK + '</button>' : '') + '</div>';
+function tsTop(title, back, pickCat, copy) {
+return '<div class="tsh-top' + (back ? ' hb' : '') + (copy ? ' hc' : '') + '" style="--k:' + (back ? 0 : 5) + '">' + (copy ? '<button type="button" class="tsh-back tsh-copy' + (copy === 2 ? ' empty' : '') + '" data-tscopy="1" tabindex="-1" aria-label="' + esc(L3('Скопировать заметку', 'Copy the note', 'Skopiuj notatkę')) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg></button>' : '') + (pickCat ? '<button type="button" class="tsh-ttl tsh-ttlb" data-ts="cat" aria-label="Сменить категорию">' + esc(title) + '</button>' : '<span class="tsh-ttl">' + esc(title) + '</span>') + (back ? '<button type="button" class="tsh-back" data-ts="back" aria-label="Назад">' + TS_BACK + '</button>' : '') + '</div>';
 }
 function tshToast(card, text) {
 if (!card) return;
@@ -11711,7 +11729,7 @@ function tsIcon(t) {
 return tsTop('Иконка', true) + '<div class="tsh-pick">' + pickerHtml(t.icon || '', 'data-ts="pick"', false) + '</div>';
 }
 function tsNote(t) {
-return tsTop('Заметка', true) + '<textarea class="tsh-f tsh-notef" rows="6" maxlength="3000" aria-label="Заметка к задаче" data-ts-note>' + esc(t.note || '') + '</textarea>';
+return tsTop('Заметка', true, false, t.note ? 1 : 2) + '<textarea class="tsh-f tsh-notef" rows="6" maxlength="3000" aria-label="Заметка к задаче" data-ts-note>' + esc(t.note || '') + '</textarea>';
 }
 function tsSteps(t) {
 var h = tsTop('Этапы', true);
