@@ -6321,9 +6321,29 @@ document.addEventListener('input', function (e) {
 });
 document.addEventListener('keydown', function (e) { if (!e.target.closest || !e.target.closest('#nroot')) return; if (e.key === 'Enter' && e.target.dataset && e.target.dataset.a === 'dname') { e.preventDefault(); act('add', e.target); } });
 document.addEventListener('click', function (e) { var b = e.target.closest('#nroot [data-a]'); if (!b || b.tagName === 'INPUT') return; act(b.dataset.a, b); });
+
+var gateGo = null;
+function nfHint() {
+  var m = NT('Уведомления запрещены. Разреши их в настройках', 'Notifications are blocked. Allow them in settings', 'Powiadomienia zablokowane. Zezwól w ustawieniach');
+  var h = document.createElement('p'); h.className = 'hint nhint'; h.textContent = m; var r = document.getElementById('nroot'); if (r) { var old = r.querySelector('.nhint'); if (old) old.remove(); r.appendChild(h); setTimeout(function () { if (h.parentNode) h.remove(); }, 4000); }
+}
+function gateNotif(go) {
+  var Nt = window.AnchorNative;
+  if (!Nt || !Nt.notifState) { go(); return; }
+  var st = 'granted'; try { st = Nt.notifState(); } catch (e) { go(); return; }
+  if (st === 'granted') { go(); return; }
+  if (st === 'blocked') { nfHint(); try { Nt.notifSettings(); } catch (e) {} return; }
+  gateGo = go; try { Nt.askNotif(); } catch (e) { gateGo = null; go(); }
+}
+window.AnchorNotif = { done: function (ok) {
+  var g = gateGo; gateGo = null;
+  if (ok) { if (g) g(); return; }
+  var Nt = window.AnchorNative, st = ''; try { st = Nt.notifState(); } catch (e) {}
+  nfHint(); if (st === 'blocked') { try { Nt.notifSettings(); } catch (e) {} }
+} };
 function act(a, b) {
   var row = b.closest ? b.closest('[data-id]') : null, it = row ? find(row.dataset.id) : null;
-  if (a === 'open') { N.open = true; N.formFresh = true; render(); setTimeout(function () { var i = document.querySelector('[data-a="dname"]'); if (i && N.open) i.focus({ preventScroll: true }); }, 520); }
+  if (a === 'open') { gateNotif(function () { N.open = true; N.formFresh = true; render(); setTimeout(function () { var i = document.querySelector('[data-a="dname"]'); if (i && N.open) i.focus({ preventScroll: true }); }, 520); }); }
   else if (a === 'close') { if (N.closing) return; N.closing = true; shrinkForm(function () { N.closing = false; N.open = false; N.draft.name = ''; render(); }); }
   else if (a === 'add') {
     if (!N.draft.name.trim()) { N.miss = true; render(); return; }
@@ -10139,6 +10159,17 @@ var timer = null, rec = null, fld = null, down = false, sx = 0, sy = 0, base = '
 function target(e) { return e.target && e.target.closest ? e.target.closest(SEL) : null; }
 function can(f) { return !!SRt && voiceOk() && f && !f.readOnly && !f.disabled && document.activeElement !== f && !(typeof isFrozen === 'function' && isFrozen(view)); }
 function say(f, msg) { var ph = f.placeholder; f.placeholder = msg; f.classList.remove('miss'); void f.offsetWidth; f.classList.add('miss'); setTimeout(function () { f.placeholder = ph; f.classList.remove('miss'); }, 3500); }
+// the Android shell must hold the system microphone permission first: ask for it, or send to the settings when the dialog is no longer possible
+var gateField = null;
+function micGate(f, go) {
+var N = window.AnchorNative; if (!N || !N.micState) { go(); return; }
+var st = 'ask'; try { st = N.micState(); } catch (e) {}
+if (st === 'granted') { go(); return; }
+gateField = f; down = false; held = false;
+if (st === 'blocked') { say(f, L3('Разреши микрофон в настройках приложения', 'Allow the microphone in the app settings', 'Zezwól na mikrofon w ustawieniach aplikacji')); try { N.micSettings(); } catch (e) {} return; }
+try { N.askMic(); } catch (e) {}
+}
+window.AnchorMic = { done: function (ok) { var f = gateField; gateField = null; if (f && !ok) say(f, L3('Без микрофона голос не работает', 'Voice does not work without the microphone', 'Bez mikrofonu głos nie działa')); } };
 function put(f, txt) { var mx = f.maxLength > 0 ? f.maxLength : 5000; f.value = ((base ? base + ' ' : '') + txt).slice(0, mx); f.dispatchEvent(new Event('input', { bubbles: true })); }
 function startRec(f) {
 base = f.value.replace(/\s+$/, '');
@@ -10146,7 +10177,7 @@ var r = new SRt(); rec = r;
 r.lang = LOC; r.interimResults = true; r.continuous = false;
 r.onresult = function (ev) { var t = ''; for (var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript; t = t.trim(); if (t) put(f, t); };
 r.onerror = function (ev) {
-if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { down = false; if (rec === r) { rec = null; finish(f); } say(f, L3('Микрофон запрещён. Разреши его в настройках', 'Microphone is blocked. Allow it in settings', 'Mikrofon zablokowany. Zezwól w ustawieniach')); }
+if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { down = false; if (rec === r) { rec = null; finish(f); } var N2 = window.AnchorNative; if (N2 && N2.micState) { try { var st2 = N2.micState(); if (st2 === 'ask') { gateField = f; N2.askMic(); return; } if (st2 === 'blocked') { N2.micSettings(); } } catch (e) {} } say(f, L3('Микрофон запрещён. Разреши его в настройках', 'Microphone is blocked. Allow it in settings', 'Mikrofon zablokowany. Zezwól w ustawieniach')); }
 else if (ev.error === 'audio-capture' || ev.error === 'network' || ev.error === 'language-not-supported') { down = false; if (rec === r) { rec = null; finish(f); } say(f, L3('Голос сейчас не работает', 'Voice is not working right now', 'Głos teraz nie działa')); }
 else if (ev.error === 'no-speech' && !down) say(f, L3('Ничего не услышала, попробуй ещё раз', 'Heard nothing, try again', 'Nic nie słychać, spróbuj ponownie'));
 };
@@ -10172,7 +10203,7 @@ timer = null; f.classList.remove('vwait'); held = true; fld = f;
 try { if (navigator.vibrate) navigator.vibrate(14); } catch (x) {}
 try { var sel = window.getSelection(); if (sel) sel.removeAllRanges(); } catch (x) {}
 if (document.activeElement === f) f.blur();
-f.classList.add('vrec'); startRec(f);
+micGate(f, function () { f.classList.add('vrec'); startRec(f); });
 }, 1000);
 }, true);
 document.addEventListener('pointermove', function (e) { if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) { cancelTimer(); var w = document.querySelector('.vwait'); if (w) w.classList.remove('vwait'); } }, true);
@@ -18037,9 +18068,29 @@ document.addEventListener('input', function (e) {
 });
 document.addEventListener('keydown', function (e) { if (!e.target.closest || !e.target.closest('#nroot')) return; if (e.key === 'Enter' && e.target.dataset && e.target.dataset.a === 'dname') { e.preventDefault(); act('add', e.target); } });
 document.addEventListener('click', function (e) { var b = e.target.closest('#nroot [data-a]'); if (!b || b.tagName === 'INPUT') return; act(b.dataset.a, b); });
+
+var gateGo = null;
+function nfHint() {
+  var m = NT('Уведомления запрещены. Разреши их в настройках', 'Notifications are blocked. Allow them in settings', 'Powiadomienia zablokowane. Zezwól w ustawieniach');
+  var h = document.createElement('p'); h.className = 'hint nhint'; h.textContent = m; var r = document.getElementById('nroot'); if (r) { var old = r.querySelector('.nhint'); if (old) old.remove(); r.appendChild(h); setTimeout(function () { if (h.parentNode) h.remove(); }, 4000); }
+}
+function gateNotif(go) {
+  var Nt = window.AnchorNative;
+  if (!Nt || !Nt.notifState) { go(); return; }
+  var st = 'granted'; try { st = Nt.notifState(); } catch (e) { go(); return; }
+  if (st === 'granted') { go(); return; }
+  if (st === 'blocked') { nfHint(); try { Nt.notifSettings(); } catch (e) {} return; }
+  gateGo = go; try { Nt.askNotif(); } catch (e) { gateGo = null; go(); }
+}
+window.AnchorNotif = { done: function (ok) {
+  var g = gateGo; gateGo = null;
+  if (ok) { if (g) g(); return; }
+  var Nt = window.AnchorNative, st = ''; try { st = Nt.notifState(); } catch (e) {}
+  nfHint(); if (st === 'blocked') { try { Nt.notifSettings(); } catch (e) {} }
+} };
 function act(a, b) {
   var row = b.closest ? b.closest('[data-id]') : null, it = row ? find(row.dataset.id) : null;
-  if (a === 'open') { N.open = true; N.formFresh = true; render(); setTimeout(function () { var i = document.querySelector('[data-a="dname"]'); if (i && N.open) i.focus({ preventScroll: true }); }, 520); }
+  if (a === 'open') { gateNotif(function () { N.open = true; N.formFresh = true; render(); setTimeout(function () { var i = document.querySelector('[data-a="dname"]'); if (i && N.open) i.focus({ preventScroll: true }); }, 520); }); }
   else if (a === 'close') { if (N.closing) return; N.closing = true; shrinkForm(function () { N.closing = false; N.open = false; N.draft.name = ''; render(); }); }
   else if (a === 'add') {
     if (!N.draft.name.trim()) { N.miss = true; render(); return; }
