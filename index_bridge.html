@@ -724,7 +724,16 @@ html.rowmv #setBody .bsrow::before, html.scr #setBody .bsrow::before, html.scr #
 .adet-stats span { font-size: 11px; color: var(--fg-2); }
 .adet .sec-head { margin: 6px 0 0; }
 .adet .mrows { gap: 8px; }
-.notewrap { margin-top: 8px; }
+.notewrap { margin-top: 8px; position: relative; }
+.notewrap textarea { padding-right: 40px !important; }
+.notewrap .ncopy { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--fg-2); display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .25s ease, opacity .25s ease, background-color .25s ease, transform .25s cubic-bezier(.2,.8,.3,1.3); }
+.notewrap .ncopy svg { grid-area: 1/1; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: opacity .2s ease, transform .3s cubic-bezier(.2,.8,.3,1.3); }
+.notewrap .ncopy .ok { opacity: 0; transform: scale(.4); }
+.notewrap .ncopy.done { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.notewrap .ncopy.done svg:not(.ok) { opacity: 0; transform: scale(.4); }
+.notewrap .ncopy.done .ok { opacity: 1; transform: none; }
+.notewrap .ncopy:active { transform: scale(.88); }
+.notewrap .ncopy.empty { opacity: .3; pointer-events: none; }
 .edit .notewrap { margin-left: -44px; }
 .notewrap textarea { width: 100%; min-height: 76px; padding: 10px 12px; resize: none; }
 .rename, .addrow input, .field {
@@ -748,6 +757,21 @@ textarea.rename { min-height: 44px; max-height: 42vh; padding: 10px 12px; line-h
 .srow input.miss { animation: errFlash .6s ease; }
 @media (prefers-reduced-motion: reduce) { .srow input.miss { animation: none; border-color: var(--red); } }
 @keyframes addSlide { 0% { opacity: 0; transform: translateX(-44px); } 35% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes vPulse { 0%, 100% { border-color: var(--accent); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent); background-color: color-mix(in srgb, var(--accent) 6%, var(--bg)); } 50% { border-color: var(--accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 28%, transparent); background-color: color-mix(in srgb, var(--accent) 26%, var(--bg)); } }
+.vrec { animation: vPulse 1s ease-in-out infinite !important; border-color: var(--accent) !important; }
+.vwait:not(.vrec) { border-color: var(--accent) !important; transition: border-color .9s linear; }
+input[data-addcat]:not(:focus), #dayNote:not(:focus), textarea[data-change="tnote"]:not(:focus) { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+@media (prefers-reduced-motion: reduce) { .vrec { animation: none !important; background-color: color-mix(in srgb, var(--accent) 22%, var(--bg)); } }
+.addrow .btn.go { touch-action: manipulation; }
+.addrow .btn.go.ihold { transform: scale(.92); transition: transform .5s linear; }
+.pl-card .addrow { margin: 0 0 10px; flex: none; }
+.pl-card .addrow input { padding-right: 12px; }
+.pl-card .pl-row[data-idea] { align-items: stretch; }
+.pl-card .pl-row[data-idea] .pl-x { height: auto; min-height: 44px; width: 44px; }
+.pl-card .pl-row[data-idea] .ibtn.take { color: var(--accent); border-color: var(--accent); transition: background-color .2s ease, color .2s ease, transform .12s ease; }
+.pl-card .pl-row[data-idea] .ibtn.take:active { background: var(--accent); color: var(--ink-on-fill); }
+.pl-card .pl-row[data-idea] .ibtn.danger { transition: background-color .2s ease, color .2s ease, transform .12s ease; }
+.pl-card .pl-row[data-idea] .ibtn.danger:active { background: var(--red); border-color: var(--red); color: var(--ink-on-fill); }
 .addrow.fresh { animation: addSlide .42s cubic-bezier(.2,.8,.3,1) backwards; }
 @keyframes editOpen { from { max-height: 0; padding-top: 0; padding-bottom: 0; opacity: 0; } to { max-height: 40em; padding-top: 4px; padding-bottom: 14px; opacity: 1; } }
 .edit.fresh { overflow: hidden; }
@@ -854,7 +878,7 @@ body.thawing .closeday { animation: thawUp .5s ease-out .1s backwards; }
 @keyframes hintIn { from { grid-template-rows: 0fr; margin-top: -6px; opacity: 0; } }
 @keyframes hintLit { 0% { scale: 1; } 15% { scale: 1.3; color: var(--accent); text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 65%, transparent); } 35% { scale: 1; color: var(--accent); } 75% { color: var(--accent); text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 35%, transparent); } 100% { } }
 .addrow .calw { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
-.addrow .calw.chold .btn { animation: calHold 1.5s linear forwards; }
+.addrow .calw.chold .btn { animation: calHold .5s linear forwards; }
 @keyframes calHold { 0% { } 100% { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 24%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 20%, transparent); } }
 .pl-card { width: min(380px, calc(100vw - 24px)); max-height: 78vh; display: flex; flex-direction: column; }
 .pl-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-2); font-weight: 600; }
@@ -1580,7 +1604,7 @@ box-shadow: 0 0 34px color-mix(in srgb, var(--accent) 55%, transparent), 0 8px 2
 .ayla[data-st="err"] .ayla-status { color: var(--fg-2); }
 .sheet.open .ayla-name, .sheet.open .ayla-status, .sheet.open .bot-in, .sheet.open #botHint, .sheet.open .bot-log { animation: aylaIn .6s cubic-bezier(.2,.8,.3,1) both; }
 #aylaCol { margin-left: auto; margin-right: 10px; width: 28px; height: 28px; padding: 0; border-radius: 8px; border: 1.5px solid color-mix(in srgb, var(--c, var(--accent)) 60%, transparent); background: var(--c, var(--accent)); cursor: pointer; flex: none; }
-#botSheet, .tp-card.sptint { --mask: var(--accent); --bg: color-mix(in srgb, var(--accent) 3%, #050706); --surface: color-mix(in srgb, var(--accent) 7%, #0B0E0D); --surface-2: color-mix(in srgb, var(--accent) 11%, #0F1311); --line: color-mix(in srgb, var(--accent) 12%, #1C201F); --fg: color-mix(in srgb, var(--accent) 6%, #E8ECEB); --fg-2: color-mix(in srgb, var(--accent) 14%, #8D9694); --ink-on-fill: color-mix(in srgb, var(--accent) 10%, #050706); --glow-deep: color-mix(in srgb, var(--accent) 30%, #060C09); --lvl3: color-mix(in srgb, var(--accent) 60%, var(--lvl2)); --lvl4: var(--accent); }
+#botSheet, #aySetSheet, #ayMeSheet, .tp-card.sptint { --mask: var(--accent); --bg: color-mix(in srgb, var(--accent) 3%, #050706); --surface: color-mix(in srgb, var(--accent) 7%, #0B0E0D); --surface-2: color-mix(in srgb, var(--accent) 11%, #0F1311); --line: color-mix(in srgb, var(--accent) 12%, #1C201F); --fg: color-mix(in srgb, var(--accent) 6%, #E8ECEB); --fg-2: color-mix(in srgb, var(--accent) 14%, #8D9694); --ink-on-fill: color-mix(in srgb, var(--accent) 10%, #050706); --glow-deep: color-mix(in srgb, var(--accent) 30%, #060C09); --lvl3: color-mix(in srgb, var(--accent) 60%, var(--lvl2)); --lvl4: var(--accent); }
 #botSheet .sheet-head { align-items: center; }
 #botSheet .sheet-head [data-close] { display: none; }
 #botSheet .sheet-in { padding-bottom: 120px; }
@@ -1588,6 +1612,16 @@ box-shadow: 0 0 34px color-mix(in srgb, var(--accent) 55%, transparent), 0 8px 2
 body.kb #aylaFabW, #botSheet:not(.open) #aylaFabW { display: none; }
 #aylaFabW { transition: translate .55s cubic-bezier(.3,.8,.2,1), opacity .4s ease, visibility 0s; }
 #aylaFabW.away { translate: 0 140px; opacity: 0; pointer-events: none; visibility: hidden; transition: translate .55s cubic-bezier(.3,.8,.2,1), opacity .4s ease, visibility 0s .6s; }
+#aylaFabW { display: flex; align-items: center; border-radius: 999px; border: 1px solid transparent; }
+#aylaFabW.open .fab-fill { opacity: 1; }
+#aylaFabW.open .fab-side { max-width: 150px; opacity: 1; }
+#aylaFabW.open .fab-side.l { padding: 0 14px 0 12px; }
+#aylaFabW.open .fab-side.r { padding: 0 12px 0 14px; }
+#aylaFabW.open .fab-side .iconbtn { transform: none; opacity: 1; transition: transform .7s cubic-bezier(.22,1,.36,1), opacity .6s ease; }
+#aylaFabW.open .fab-side .iconbtn:nth-child(1) { transition-delay: .1s; }
+#aylaFabW.away .fab-side, #aylaFabW.away .fab-fill { opacity: 0; }
+#aySetSheet #aylaCol { margin: 0; }
+body.sp-open #aySetSheet, body.sp-open #ayMeSheet { z-index: 31; }
 #aylaFabW::after { content: ''; position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; z-index: -1; pointer-events: none; background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 45%, #ff7ab0), color-mix(in srgb, var(--accent) 60%, #6ee7ff), var(--accent)); background-size: 300% 300%; filter: blur(22px); opacity: .5; }
 .acol-pal { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 18px 10px; justify-content: center; }
 .acol-pal[hidden] { display: none; }
@@ -1715,11 +1749,16 @@ background: color-mix(in srgb, var(--surface) 85%, transparent); color: var(--fg
 .note textarea::placeholder { color: var(--fg-2); opacity: .8; }
 .note textarea:focus { border-color: var(--mask); outline: none; box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
 .note textarea[readonly] { color: var(--fg-2); }
-.note .cat-chev { margin-left: auto; }
+
 .note { transition: gap .5s cubic-bezier(.4,0,.2,1); }
 .note.collapsed { gap: 0; }
 .nbody { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .5s cubic-bezier(.4,0,.2,1), opacity .4s ease; }
-.nin { min-height: 0; overflow: hidden; }
+.nin { min-height: 0; overflow: hidden; position: relative; padding-top: 14px; margin-top: -14px; pointer-events: none; }
+.nin > * { pointer-events: auto; }
+.nin.has-mic textarea { padding-right: 36px; }
+.nin .tmic { left: auto; right: 0; top: 1px; }
+.nin.has-mic:focus-within .tmic:not(.rec):not(.live):not(.miss) { opacity: 0; transform: scale(.5); pointer-events: none; }
+.note textarea[readonly] ~ .tmic { display: none; }
 .note.collapsed .nbody { grid-template-rows: 0fr; opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .nbody { transition: none; } }
 .fin-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
@@ -2199,7 +2238,7 @@ body.eco .glow, body.eco .fab-blur { display: none !important; }
 </section>
 <div class="pad plq" id="plq" hidden></div>
 <section class="pad" id="tSec" aria-label="Задачи"></section>
-<section class="pad sec note" id="noteSec" aria-label="Заметка дня"><div class="sec-head cat-tog" id="noteToggle" role="button" tabindex="0" aria-expanded="true" aria-controls="dayNote"><h2>Заметка</h2><svg class="cat-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div><div class="nbody"><div class="nin"><textarea class="field" id="dayNote" rows="3" maxlength="5000" aria-label="Заметка дня"></textarea></div></div></section>
+<section class="pad sec note" id="noteSec" aria-label="Заметка дня"><div class="sec-head cat-tog" id="noteToggle" role="button" tabindex="0" aria-expanded="true" aria-controls="dayNote"><h2>Заметка</h2><svg class="cat-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div><div class="nbody"><div class="nin" id="noteIn"><textarea class="field" id="dayNote" rows="3" maxlength="5000" aria-label="Заметка дня"></textarea></div></div></section>
 <div class="pad freeze" id="freezeBar"></div>
 </div>
 </main>
@@ -6315,7 +6354,7 @@ function act(a, b) {
   else if (a === 'day') {
     var d = +b.dataset.d, cur = it.wd ? it.wd.slice() : [0, 1, 2, 3, 4, 5, 6], k = cur.indexOf(d);
     if (k >= 0) { if (cur.length > 1) cur.splice(k, 1); } else cur.push(d);
-    it.wd = cur.length === 7 ? null : cur; b.classList.toggle('on', cur.indexOf(d) >= 0);
+    it.wd = cur.length === 7 ? null : cur; b.classList.toggle('on', cur.indexOf(d) >= 0); persist();
   }
   else if (a === 'rm') trashTap(b, it);
 }
@@ -6366,8 +6405,8 @@ function load() {
 }
 window.nfxCalMount = function () {
   var el = document.getElementById('nroot'); if (!el) return;
-  load(); N.open = false; N.panel = null; N.back = false;
-  N.items.forEach(function (it) { it.tOpen = it.dOpen = it.tFresh = it.dFresh = false; });
+  load(); N.panel = null; N.back = false; N.formFresh = false;
+  N.items.forEach(function (it) { it.tFresh = it.dFresh = false; });
   rndr();
 };
 window.nfxCalBoot = function () { load(); if (loaded) toNative(snap()); };
@@ -6532,10 +6571,8 @@ try{m.animate([{filter:'brightness(1)'},{filter:'brightness(1.7) saturate(1.4)',
 <div class="sheet-in">
 <div class="sheet-head">
 <div class="lab">Голосовой помощник</div>
-<button class="acol-cur" id="aylaCol" type="button" aria-label="Цвет Эйлы" aria-expanded="false"></button>
 <button class="iconbtn" data-close type="button" aria-label="Закрыть"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
 </div>
-<div class="acol-pal" id="aylaPal" hidden></div>
 <div class="ayla" id="aylaBox" data-st="idle">
 <div class="ayla-name">Эйла</div>
 <div class="ayla-status" id="aylaStatus" aria-live="polite">Готова</div>
@@ -6550,8 +6587,22 @@ try{m.animate([{filter:'brightness(1)'},{filter:'brightness(1.7) saturate(1.4)',
 <div class="bot-log" id="botLog" aria-live="polite"></div>
 <button class="bot-clear" id="botClear" type="button" hidden>Очистить разговор</button>
 </div>
-<div id="aylaFabW"><button type="button" id="aylaFab" aria-label="Пространства"></button></div>
+<div id="aylaFabW"><i class="fab-fill" aria-hidden="true"></i><div class="fab-side l"><button class="iconbtn" id="aySetBtn" type="button" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div><button type="button" id="aylaFab" aria-label="Пространства" aria-expanded="false"></button><div class="fab-side r"><button class="iconbtn" id="ayMeBtn" type="button" aria-label="О себе"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg></button></div></div>
 </div>
+<div class="sheet" id="aySetSheet" role="dialog" aria-modal="true" aria-label="Настройки" aria-hidden="true">
+<div class="glow" aria-hidden="true"></div>
+<div class="sheet-in">
+<div class="sheet-head"><div class="lab" id="aySetLab"></div><button class="iconbtn" data-close type="button" aria-label="Закрыть"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button></div>
+<div class="sset"><div class="sec-head"><h2 id="aySetH"></h2></div>
+<div class="srow"><button class="acol-cur" id="aylaCol" type="button" aria-label="Цвет Эйлы" aria-expanded="false"></button><span class="hint" id="aySetCol" style="margin:0 0 0 6px"></span></div>
+<div class="acol-pal" id="aylaPal" hidden></div></div>
+</div></div>
+<div class="sheet" id="ayMeSheet" role="dialog" aria-modal="true" aria-label="О себе" aria-hidden="true">
+<div class="glow" aria-hidden="true"></div>
+<div class="sheet-in">
+<div class="sheet-head"><div class="lab" id="ayMeLab"></div><button class="iconbtn" data-close type="button" aria-label="Закрыть"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button></div>
+<div id="ayMeBody"></div>
+</div></div>
 <script>
 (function () {
 'use strict';
@@ -6888,13 +6939,14 @@ spColors();
 }
 function spHex(k) { var h = cfg && cfg.theme && cfg.theme[k]; return validHex(h) ? h.toLowerCase() : curAccent; }
 function spColors(smooth) {
-var bs = document.getElementById('botSheet');
-if (bs) {
+['botSheet', 'aySetSheet', 'ayMeSheet'].forEach(function (sid) {
+var bs = document.getElementById(sid);
+if (!bs) return;
 var ah = cfg && cfg.theme && validHex(cfg.theme.ai) ? cfg.theme.ai : '';
 if (smooth && !reduce && bs.classList.contains('open')) { bs.classList.add('recolor'); void bs.offsetWidth; clearTimeout(bs._rc); bs._rc = setTimeout(function () { bs.classList.remove('recolor'); }, 1100); }
 if (ah) { bs.style.setProperty('--accent', ah); bs.style.setProperty('--acc1', ah); } else { bs.style.removeProperty('--accent'); bs.style.removeProperty('--acc1'); }
 bs.style.removeProperty('--glow-deep'); bs.style.removeProperty('--bg');
-}
+});
 if (window.aylaColPaint) window.aylaColPaint();
 calSend(smooth);
 }
@@ -6927,7 +6979,7 @@ else { cb.setAttribute('aria-expanded', 'false'); palOut(function () { pal.hidde
 pal.addEventListener('click', function (e) { var b = e.target.closest('button[data-c]'); if (!b) return; pick(b.dataset.c); cb.setAttribute('aria-expanded', 'false'); palOut(function () { pal.hidden = true; }); });
 pal.addEventListener('input', function (e) { if (e.target.type === 'color') { cfg.theme = Object.assign({}, cfg.theme); cfg.theme.ai = e.target.value.toLowerCase(); spColors(false); paint(); } });
 pal.addEventListener('change', function (e) { if (e.target.type === 'color') { touch('config'); cb.setAttribute('aria-expanded', 'false'); palOut(function () { pal.hidden = true; }); } });
-document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#openBot,[data-bot],#botSheet')) paint(); }, true);
+document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#openBot,[data-bot],#botSheet,#aySetSheet')) paint(); }, true);
 paint(); window.aylaColPaint = paint;
 })();
 function calOn() { return lsGet('fundament-calories') !== '0'; }
@@ -7116,6 +7168,7 @@ function removeCategory(cid) {
 trashCategory(cid);
 Object.keys(tasks).forEach(function (id) { if (tasks[id].cat === cid) { delete tasks[id]; touch('t_' + id); } });
 cfg.categories = cfg.categories.filter(function (x) { return x.id !== cid; });
+cfg.ideas = (cfg.ideas || []).filter(function (x) { return x.c !== cid; });
 touch('config');
 }
 function bodyOf(id) {
@@ -7203,6 +7256,7 @@ foundation: Array.isArray(c.foundation) ? c.foundation : [],
 blocks: nb,
 categories: Array.isArray(c.categories) ? c.categories : [],
 oldCats: Array.isArray(c.oldCats) ? c.oldCats : [],
+ideas: (Array.isArray(c.ideas) ? c.ideas : []).filter(function (x) { return x && x.id && x.t && x.c; }).slice(0, 300).map(function (x) { return { id: String(x.id), t: String(x.t).slice(0, 200), c: String(x.c), at: +x.at || 0 }; }),
 goal: { text: String((c.goal && c.goal.text) || '').slice(0, 200), days: (c.goal && +c.goal.days) || 100 },
 lang: (c.lang === 'en' || c.lang === 'ru' || c.lang === 'pl') ? c.lang : undefined,
 weekStart: (c.weekStart === 'sun' || c.weekStart === 'start') ? c.weekStart : undefined,
@@ -7445,7 +7499,7 @@ window.fbCloud = { state: 'in', db: fbDb, uid: u.uid }; // the calorie frame sto
 var clockCol = fbDb.collection('users/' + u.uid + '/data');
 var col = fbDb.collection('users/' + u.uid + '/data'), local = {};
 try { local = JSON.parse(lsGet('fundament-docs') || '{}') || {}; } catch (e) { local = {}; }
-var cfgGet = Promise.race([col.doc('config').get(), new Promise(function (res) { setTimeout(function () { res({ exists: true, timedOut: true }); }, 9000); })]);
+var cfgGet = Promise.race([col.doc('config').get(), new Promise(function (res) { setTimeout(function () { res({ exists: true, timedOut: true }); }, navigator.onLine === false ? 0 : 9000); })]);
 cfgGet.then(function (snap) {
 if (snap.exists || !local.config) return;
 var ids = Object.keys(local), jobs = [];
@@ -8391,7 +8445,7 @@ h += '<div class="edit' + (editFresh === id ? ' fresh' : '') + '">' + titleField
 '<div class="edit-row"><button type="button" class="ibtn' + (t.star ? ' on' : '') + ' star pinb" data-act="star" aria-pressed="' + !!t.star + '" aria-label="' + (t.star ? 'Открепить' : 'Закрепить') + '" title="' + (t.star ? 'Открепить' : 'Закрепить') + '">' + ICON_PIN + '</button><button type="button" class="ibtn" data-act="dup" aria-label="Копировать текст" title="Копировать текст">' + ICON_DUP + '</button><button type="button" class="ibtn icslot' + (ico(t.icon) ? ' icset' : '') + '" data-act="icon" aria-label="Иконка" title="Иконка" aria-haspopup="dialog">' + (ico(t.icon) || '+') + '</button><button type="button" class="ibtn' + (noteFor === id ? ' on' : (t.note ? ' has' : '')) + '" data-act="note" aria-label="Заметка" title="Заметка" aria-pressed="' + (noteFor === id) + '">' + ICON_NOTE + '</button>' +
 '<button type="button" class="ibtn' + (t.nocarry ? '' : ' on') + '" data-act="nocarry" aria-pressed="' + !t.nocarry + '" aria-label="' + (t.nocarry ? 'Включить счётчик переноса' : 'Выключить счётчик переноса') + '" title="' + (t.nocarry ? 'Включить счётчик переноса' : 'Выключить счётчик переноса') + '">' + ICON_NOCARRY + '</button>' +
 '<button type="button" class="ibtn' + (renaming === id ? ' on' : '') + '" data-act="rename" aria-label="Изменить название" title="Изменить название" aria-pressed="' + (renaming === id) + '">' + ICON_PEN + '</button><button type="button" class="ibtn danger" data-act="del" aria-label="Удалить задачу" title="Удалить задачу">' + ICON_TRASH + '</button></div>' +
-(noteFor === id ? '<div class="notewrap"><textarea class="rename" rows="3" maxlength="3000" placeholder="Заметка к задаче" aria-label="Заметка к задаче" data-change="tnote">' + esc(t.note || '') + '</textarea></div>' : '') +
+(noteFor === id ? '<div class="notewrap"><textarea class="rename" rows="3" maxlength="3000" placeholder="Заметка к задаче" aria-label="Заметка к задаче" data-change="tnote">' + esc(t.note || '') + '</textarea><button class="ncopy' + (t.note ? '' : ' empty') + '" type="button" tabindex="-1" data-notecopy="1" aria-label="' + esc(L3('Скопировать заметку', 'Copy the note', 'Skopiuj notatkę')) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>' : '') +
 (iconTask === id ? pickerHtml(t.icon || '', 'data-act="pick-icon"', iconFresh === id) : '') + '</div>';
 }
 return h + '</li>';
@@ -8462,7 +8516,7 @@ var h = '<div class="cat"><div class="sec-head' + (cid ? ' cat-tog' : '') + '"' 
 if (!fr && cid && !coll) {
 if (chainEdit && chainEdit.cid === cid) h += chainCardHtml();
 else if (!addOpenSet[cid]) h += '<button type="button" class="add-open-b' + (addBack === cid ? ' back' : '') + '" data-addopen="' + esc(cid) + '" aria-label="Добавить задачу"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>';
-else h += '<form class="addrow tadd' + (voiceOk() ? ' has-mic' : '') + (addFresh === cid ? ' fresh' : '') + '" data-cat="' + esc(cid) + '" autocomplete="off"><input type="text" maxlength="200" data-addcat="' + esc(cid) + '" value="' + esc(addDraft[cid] || '') + '" aria-label="Новая задача в категорию ' + esc(title) + '">' + (voiceOk() ? '<button class="tmic" type="button" tabindex="-1" data-addmic="1" aria-label="' + esc(L3('Голосовой ввод', 'Voice input', 'Wpisywanie głosem')) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="10" rx="3"/><path d="M6 11.5a6 6 0 0 0 12 0M12 17.5V20.5"/></svg></button>' : '') + '<span class="calw' + (addDate[cid] ? ' set' : '') + '"><button class="btn" type="button" tabindex="-1" aria-label="Запланировать на дату"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>' + (addDate[cid] ? '<b>' + esc(shortDate(addDate[cid])) + '</b>' : '') + '</button><input type="date" data-adddate="' + esc(cid) + '" min="' + tomorrowKey() + '" value="' + esc(addDate[cid] || '') + '" aria-label="Дата задачи"></span>' + '<button class="btn go" type="button" data-addgo="1" aria-label="Добавить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="btn cancel" type="button" data-addcancel="' + esc(cid) + '" aria-label="Отмена"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>';
+else h += '<form class="addrow tadd' + (addFresh === cid ? ' fresh' : '') + '" data-cat="' + esc(cid) + '" autocomplete="off"><input type="text" maxlength="200" data-addcat="' + esc(cid) + '" value="' + esc(addDraft[cid] || '') + '" aria-label="Новая задача в категорию ' + esc(title) + '">' + '<span class="calw' + (addDate[cid] ? ' set' : '') + '"><button class="btn" type="button" tabindex="-1" aria-label="Запланировать на дату"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>' + (addDate[cid] ? '<b>' + esc(shortDate(addDate[cid])) + '</b>' : '') + '</button><input type="date" data-adddate="' + esc(cid) + '" min="' + tomorrowKey() + '" value="' + esc(addDate[cid] || '') + '" aria-label="Дата задачи"></span>' + '<button class="btn go" type="button" data-addgo="1" aria-label="Добавить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="btn cancel" type="button" data-addcancel="' + esc(cid) + '" aria-label="Отмена"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>';
 if (planHint && planHint.cid === cid) { var phs = planHint.shown, phu = planHint.upd; planHint.shown = true; planHint.upd = false; h += '<div class="plan-hint' + (phs ? ' still' : '') + '" data-planhint><div class="ph-in"><div class="ph-t">' + (phu && planHint.prev ? '<span class="ph-old">Появится <b>' + esc(planHint.prev.date) + '</b>' + (planHint.prev.cn ? ' в «' + esc(planHint.prev.cn) + '»' : '') + '</span>' : '') + '<span class="' + (phu ? 'ph-new' : 'ph-cur') + '">Появится <b>' + esc(planHint.date) + '</b>' + (planHint.cn ? ' в «' + esc(planHint.cn) + '»' : '') + '</span></div></div></div>'; }
 }
 return h + '</div>';
@@ -8779,6 +8833,19 @@ touch('d_' + view);
 });
 window.addEventListener('resize', function () { fitNote(); });
 $('#dayNote').addEventListener('blur', function () { fitNote(true); });
+(function () {
+// copy the note of a task (button in the note's top right corner)
+function legacy(t) { var x = document.createElement('textarea'); x.value = t; x.setAttribute('readonly', ''); x.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0'; document.body.appendChild(x); x.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} x.remove(); return ok; }
+document.addEventListener('click', function (e) {
+var b = e.target.closest && e.target.closest('[data-notecopy]'); if (!b) return;
+e.stopPropagation();
+var ta = b.parentNode.querySelector('textarea'), t = ta ? ta.value : ''; if (!t.trim()) return;
+var flash = function () { b.classList.add('done'); clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove('done'); }, 1400); try { if (navigator.vibrate) navigator.vibrate(12); } catch (x) {} };
+if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(flash, function () { if (legacy(t)) flash(); });
+else if (legacy(t)) flash();
+}, true);
+['pointerdown', 'mousedown'].forEach(function (n) { document.addEventListener(n, function (e) { if (e.target.closest && e.target.closest('[data-notecopy]')) e.preventDefault(); }); });
+})();
 $('#noteToggle').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.click(); } });
 $('#noteToggle').addEventListener('click', function () {
 noteOpen = !noteOpen;
@@ -10065,42 +10132,61 @@ renderTasks();
 });
 function isEnterKey(e) { return e.key === 'Enter' || e.keyCode === 13; }
 function voiceOk() { try { return window.top === window.self && !!(window.SpeechRecognition || window.webkitSpeechRecognition); } catch (e) { return false; } }
+/* ---- Голос: зажми поле на 1 секунду — запись, отпустил — конец ---- */
 (function () {
-var SRt = window.SpeechRecognition || window.webkitSpeechRecognition, cur = null;
-function stop() { if (cur) { try { cur.rec.stop(); } catch (e) {} } }
-function say(inp, msg) { var ph = inp.placeholder; inp.placeholder = msg; inp.classList.remove('miss'); void inp.offsetWidth; inp.classList.add('miss');
-var tm = inp.closest('.addrow') && inp.closest('.addrow').querySelector('.tmic'); if (tm) { tm.classList.remove('miss'); void tm.offsetWidth; tm.classList.add('miss'); setTimeout(function () { tm.classList.remove('miss'); }, 700); }
-setTimeout(function () { inp.placeholder = ph; inp.classList.remove('miss'); }, 3500); }
-['pointerdown', 'mousedown'].forEach(function (n) { $('#tSec').addEventListener(n, function (e) { if (e.target.closest('[data-addmic]')) e.preventDefault(); }); });
-var micRO = window.ResizeObserver ? new ResizeObserver(function (es) { es.forEach(function (en) { micPlace(en.target.closest('.addrow')); }); }) : null;
-function micPlace(f) {
-if (!f) return; var inp = f.querySelector('input[data-addcat]'), m = f.querySelector('.tmic'); if (!inp || !m) return;
-m.style.left = (inp.offsetLeft + inp.offsetWidth - m.offsetWidth + 5) + 'px'; m.style.top = (inp.offsetTop - Math.round(m.offsetHeight * .42)) + 'px';
+var SRt = window.SpeechRecognition || window.webkitSpeechRecognition, SEL = 'input[data-addcat], #dayNote, textarea[data-change="tnote"]';
+var timer = null, rec = null, fld = null, down = false, sx = 0, sy = 0, base = '', held = false, restarting = false;
+function target(e) { return e.target && e.target.closest ? e.target.closest(SEL) : null; }
+function can(f) { return !!SRt && voiceOk() && f && !f.readOnly && !f.disabled && document.activeElement !== f && !(typeof isFrozen === 'function' && isFrozen(view)); }
+function say(f, msg) { var ph = f.placeholder; f.placeholder = msg; f.classList.remove('miss'); void f.offsetWidth; f.classList.add('miss'); setTimeout(function () { f.placeholder = ph; f.classList.remove('miss'); }, 3500); }
+function put(f, txt) { var mx = f.maxLength > 0 ? f.maxLength : 5000; f.value = ((base ? base + ' ' : '') + txt).slice(0, mx); f.dispatchEvent(new Event('input', { bubbles: true })); }
+function startRec(f) {
+base = f.value.replace(/\s+$/, '');
+var r = new SRt(); rec = r;
+r.lang = LOC; r.interimResults = true; r.continuous = false;
+r.onresult = function (ev) { var t = ''; for (var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript; t = t.trim(); if (t) put(f, t); };
+r.onerror = function (ev) {
+if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { down = false; if (rec === r) { rec = null; finish(f); } say(f, L3('Микрофон запрещён. Разреши его в настройках', 'Microphone is blocked. Allow it in settings', 'Mikrofon zablokowany. Zezwól w ustawieniach')); }
+else if (ev.error === 'audio-capture' || ev.error === 'network' || ev.error === 'language-not-supported') { down = false; if (rec === r) { rec = null; finish(f); } say(f, L3('Голос сейчас не работает', 'Voice is not working right now', 'Głos teraz nie działa')); }
+else if (ev.error === 'no-speech' && !down) say(f, L3('Ничего не услышала, попробуй ещё раз', 'Heard nothing, try again', 'Nic nie słychać, spróbuj ponownie'));
+};
+r.onend = function () {
+if (rec !== r) return;
+if (down && fld === f) { base = f.value.replace(/\s+$/, ''); try { startRec(f); return; } catch (e) {} } // палец ещё держит — слушаем дальше
+finish(f);
+};
+try { r.start(); } catch (er) { rec = null; finish(f); return; }
+setTimeout(function () { if (rec === r && !down) { rec = null; finish(f); } }, 12000);
 }
-function micAll() { [].forEach.call(document.querySelectorAll('#tSec .addrow.has-mic'), function (f) { var inp = f.querySelector('input[data-addcat]'); if (micRO && inp && !inp._mo) { inp._mo = 1; micRO.observe(inp); } micPlace(f); }); }
-try { new MutationObserver(function () { requestAnimationFrame(micAll); }).observe($('#tSec'), { childList: true, subtree: true }); } catch (e) {}
-window.addEventListener('resize', micAll);
-$('#tSec').addEventListener('click', function (e) {
-var b = e.target.closest('[data-addmic]'); if (!b) return;
-var inp = b.closest('.addrow').querySelector('input[data-addcat]'); if (!inp) return;
-if (cur) { var same = cur.btn === b, old = cur; cur = null; old.btn.classList.remove('rec', 'live'); try { old.rec.stop(); } catch (e) {} if (same) return; }
-if (!SRt) { say(inp, L3('Голос тут не работает: нажми микрофон на клавиатуре', 'Voice does not work here: use the microphone on your keyboard', 'Głos tu nie działa: użyj mikrofonu na klawiaturze')); return; }
-var rec = new SRt(), base = inp.value.trim(), heard = false;
-rec.lang = LOC; rec.interimResults = true; rec.continuous = false;
-rec.onresult = function (ev) {
-var t = ''; for (var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript;
-t = t.trim(); if (!t) return; heard = true;
-inp.value = ((base ? base + ' ' : '') + t).slice(0, 200); inp.dispatchEvent(new Event('input', { bubbles: true }));
-};
-rec.onerror = function (ev) {
-if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') say(inp, L3('Микрофон запрещён. Разреши его в настройках', 'Microphone is blocked. Allow it in settings', 'Mikrofon zablokowany. Zezwól w ustawieniach'));
-else if (ev.error === 'no-speech') say(inp, L3('Ничего не услышала, попробуй ещё раз', 'Heard nothing, try again', 'Nic nie słychać, spróbuj ponownie'));
-};
-rec.onaudiostart = function () { if (cur && cur.rec === rec) { b.classList.add('live'); try { if (navigator.vibrate) navigator.vibrate(14); } catch (e) {} } };
-rec.onend = function () { if (!cur || cur.rec === rec) b.classList.remove('rec', 'live'); if (cur && cur.rec === rec) cur = null; };
-cur = { rec: rec, btn: b }; b.classList.add('rec');
-try { rec.start(); } catch (er) { b.classList.remove('rec', 'live'); cur = null; }
-});
+function finish(f) {
+rec = null; if (f) { f.classList.remove('vrec'); f.dispatchEvent(new Event('change', { bubbles: true })); }
+fld = null; held = false;
+}
+function cancelTimer() { clearTimeout(timer); timer = null; }
+document.addEventListener('pointerdown', function (e) {
+var f = target(e); if (!f || e.button > 0 || !can(f)) return;
+down = true; sx = e.clientX; sy = e.clientY; held = false; cancelTimer();
+f.classList.add('vwait');
+timer = setTimeout(function () {
+timer = null; f.classList.remove('vwait'); held = true; fld = f;
+try { if (navigator.vibrate) navigator.vibrate(14); } catch (x) {}
+try { var sel = window.getSelection(); if (sel) sel.removeAllRanges(); } catch (x) {}
+if (document.activeElement === f) f.blur();
+f.classList.add('vrec'); startRec(f);
+}, 1000);
+}, true);
+document.addEventListener('pointermove', function (e) { if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) { cancelTimer(); var w = document.querySelector('.vwait'); if (w) w.classList.remove('vwait'); } }, true);
+function release() {
+down = false; cancelTimer();
+var w = document.querySelector('.vwait'); if (w) w.classList.remove('vwait');
+if (rec) { var rr = rec, ff = fld; try { rr.stop(); } catch (e) { rec = null; finish(ff); } setTimeout(function () { if (rec === rr) { rec = null; finish(ff); } }, 1500); }
+}
+['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, release, true); });
+// пока поле не в фокусе: без системного меню и выделения; в фокусе всё как обычно (вставить и т. д.)
+document.addEventListener('contextmenu', function (e) { var f = target(e); if (f && (held || timer || can(f))) e.preventDefault(); }, true);
+// тап, оставшийся после зажатия, не должен ставить курсор в поле
+document.addEventListener('click', function (e) { if (held) { var f = target(e); if (f) { e.preventDefault(); e.stopImmediatePropagation(); try { f.blur(); } catch (x) {} } } }, true);
+document.addEventListener('focusin', function (e) { if (held && fld && e.target === fld) { try { fld.blur(); } catch (x) {} } }, true);
 })();
 $('#tSec').addEventListener('click', function (e) {
 var g = e.target.closest('[data-addgo]');
@@ -10514,6 +10600,85 @@ if (planned && !reduce) { planFly(title, ir, ifx, f.dataset.cat); holdCal(f.data
 var again = document.querySelector('[data-addcat="' + f.dataset.cat + '"]');
 if (again && !planned) again.focus(); // a planned task keeps the keyboard closed
 });
+/* ---- Идеи: зажатие на «+» в строке добавления открывает окно идей ---- */
+(function () {
+var UP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 11l6-6 6 6"/></svg>', XI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>', PL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+var ideaCat = null, ideaCard = null, holdT = null, held = 0, sx = 0, sy = 0;
+function ideas() { if (!Array.isArray(cfg.ideas)) cfg.ideas = []; return cfg.ideas; }
+function listHtml() {
+var l = ideas().filter(function (i) { return i.c === ideaCat; });
+if (!l.length) return '<div class="pl-empty">' + esc(L3('Пока пусто', 'Nothing yet', 'Na razie pusto')) + '</div>';
+return l.map(function (i) { return '<div class="pl-row" data-idea="' + esc(i.id) + '"><textarea class="field pl-t" rows="1" maxlength="200" aria-label="' + esc(L3('Идея', 'Idea', 'Pomysł')) + '">' + esc(i.t) + '</textarea><button type="button" class="ibtn take pl-x" data-idea-take="' + esc(i.id) + '" aria-label="' + esc(L3('Взять в задачи', 'Make a task', 'Zrób zadanie')) + '">' + UP + '</button><button type="button" class="ibtn danger pl-x" data-idea-del="' + esc(i.id) + '" aria-label="' + esc(L3('Удалить', 'Delete', 'Usuń')) + '">' + ICON_TRASH + '</button></div>'; }).join('');
+}
+function grow(ta) { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 2 + 'px'; }
+function paint(focus) { if (!ideaCard) return; var ul = ideaCard.querySelector('.pl-list'); ul.innerHTML = listHtml(); [].forEach.call(ul.querySelectorAll('textarea'), grow); if (focus) { var i = ideaCard.querySelector('[data-idea-in]'); if (i) i.focus({ preventScroll: true }); } }
+function openIdeas(cid, opener) {
+if (tpOpen) return;
+ideaCat = cid;
+var f = document.querySelector('.addrow[data-cat="' + cid + '"]'), inp = f && f.querySelector('input'), v = inp ? inp.value.trim() : '';
+if (v) { ideas().unshift({ id: uid(), t: v, c: cid, at: Date.now() }); touch('config'); inp.value = ''; addDraft[cid] = ''; }
+try { if (document.activeElement) document.activeElement.blur(); } catch (e) {}
+tpOpen = true;
+var back = document.createElement('div'); back.className = 'tp-back';
+var card = document.createElement('div'); card.className = 'tp-card pl-card'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', L3('Идеи', 'Ideas', 'Pomysły'));
+card.innerHTML = '<div class="pl-head"><span>' + esc(L3('Идеи', 'Ideas', 'Pomysły')) + '</span><button type="button" data-close aria-label="' + esc(L3('Закрыть', 'Close', 'Zamknij')) + '"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+'<form class="addrow tadd" data-idea-form autocomplete="off"><input type="text" maxlength="200" data-idea-in aria-label="' + esc(L3('Новая идея', 'New idea', 'Nowy pomysł')) + '"><button class="btn go" type="submit" aria-label="' + esc(L3('Добавить идею', 'Add idea', 'Dodaj pomysł')) + '">' + PL + '</button></form>' +
+'<div class="pl-list"></div>';
+document.body.appendChild(back); document.body.appendChild(card); ideaCard = card; paint(false);
+function close() { back.classList.add('out'); card.classList.add('out'); setTimeout(function () { back.remove(); card.remove(); tpOpen = false; ideaCard = null; ideaCat = null; }, 180); }
+var lastAdd = 0;
+function addIdeaNow() {
+var i2 = card.querySelector('[data-idea-in]'); if (!i2) return;
+var t = i2.value.trim();
+if (!t) { i2.classList.remove('miss'); void i2.offsetWidth; i2.classList.add('miss'); return; }
+if (Date.now() - lastAdd < 500) return; lastAdd = Date.now();
+ideas().unshift({ id: uid(), t: t, c: ideaCat, at: Date.now() }); touch('config'); i2.value = ''; paint(true);
+}
+card.addEventListener('submit', function (e) { if (!e.target.closest('[data-idea-form]')) return; e.preventDefault(); addIdeaNow(); });
+// the + also reacts to the finger lifting, in case the phone doesn't turn the tap into a form submit
+card.addEventListener('pointerup', function (e) { if (e.target.closest('.addrow .btn.go') && e.pointerType !== 'mouse') { e.preventDefault(); addIdeaNow(); } });
+card.addEventListener('click', function (e) {
+e.stopPropagation();
+if (e.target.closest('[data-close]')) { close(); return; }
+var tk = e.target.closest('[data-idea-take]'), dl = e.target.closest('[data-idea-del]');
+if (tk) {
+if (isFrozen(view)) { nudge(tk); return; }
+var it = ideas().filter(function (x) { return x.id === tk.dataset.ideaTake; })[0]; if (!it) return;
+var id = uid();
+tasks[id] = { title: it.t, cat: it.c, born: view, doneDay: null, doneAt: null, at: Date.now(), chain: false };
+cfg.ideas = ideas().filter(function (x) { return x !== it; });
+touch('t_' + id); touch('config'); renderTasks(); paint(false);
+} else if (dl) {
+cfg.ideas = ideas().filter(function (x) { return x.id !== dl.dataset.ideaDel; }); touch('config'); paint(false);
+}
+});
+// the + keeps the keyboard open, so the centred card doesn't jump away from under the finger
+card.addEventListener('mousedown', function (e) { if (e.target.closest('.addrow .btn.go')) e.preventDefault(); });
+card.addEventListener('input', function (e) { if (e.target.matches && e.target.matches('textarea.pl-t')) grow(e.target); });
+card.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches && e.target.matches('textarea.pl-t')) { e.preventDefault(); e.target.blur(); } });
+card.addEventListener('change', function (e) {
+var ta = e.target; if (!ta.matches || !ta.matches('textarea.pl-t')) return;
+var row = ta.closest('.pl-row'), it = ideas().filter(function (x) { return x.id === row.dataset.idea; })[0]; if (!it) return;
+var v = ta.value.trim(); if (!v) { ta.value = it.t; grow(ta); return; }
+it.t = v.slice(0, 200); touch('config');
+});
+back.addEventListener('click', function (e) { e.stopPropagation(); close(); });
+}
+$('#tSec').addEventListener('pointerdown', function (e) {
+var b = e.target.closest('[data-addgo]'); if (!b || e.button > 0) return;
+var f = b.closest('.addrow'); if (!f || !f.dataset.cat) return;
+sx = e.clientX; sy = e.clientY; b.classList.add('ihold');
+clearTimeout(holdT);
+holdT = setTimeout(function () { b.classList.remove('ihold'); held = Date.now(); try { if (navigator.vibrate) navigator.vibrate(15); } catch (x) {} openIdeas(f.dataset.cat, b); }, 500);
+});
+function cancelHold() { clearTimeout(holdT); var h = document.querySelector('.btn.go.ihold'); if (h) h.classList.remove('ihold'); }
+['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { $('#tSec').addEventListener(n, cancelHold, true); });
+$('#tSec').addEventListener('pointermove', function (e) { if (holdT && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) cancelHold(); }, true);
+$('#tSec').addEventListener('contextmenu', function (e) { if (e.target.closest('[data-addgo]')) e.preventDefault(); });
+$('#tSec').addEventListener('mousedown', function (e) { if (e.target.closest('[data-addgo]')) e.preventDefault(); });
+// the click that ends a long press must not add a task
+$('#tSec').addEventListener('click', function (e) { if (held && Date.now() - held < 900 && e.target.closest('[data-addgo]')) { e.stopImmediatePropagation(); e.preventDefault(); held = 0; } }, true);
+})();
 var PM_KEY = 'fundament-pomo';
 function pmGet() { try { return JSON.parse(localStorage.getItem(PM_KEY) || 'null'); } catch (e) { return null; } }
 var pmOff = 0, pmHook = null, pomoT = null;
@@ -11065,7 +11230,26 @@ var on = !!(d.done && d.done[f.id]), late = on && isLateItem(d, f), miss = !on &
 return { i: f.id, t: String(f.title || ''), m: f.time || '', e: f.end || '', a: (on && d.at && d.at[f.id]) || '', s: late ? 2 : on ? 1 : miss ? 3 : 0, q: f.quit ? 1 : 0, ic: (f.icon && ICONS[f.icon]) ? f.icon : '', nt: f.nonote ? -1 : (fnoteGet(k, f.id) ? 1 : (blockFrozen(k, b.id) ? -1 : 0)) };
 }) });
 });
+try { snapCats(k, out); } catch (e) {}
 return out;
+}
+// task categories for the «Категория» widget: shaped like blocks (id «c:<cat>», items «t:<task>»), so the shell draws them the same way
+function snapCats(k, out) {
+var col = ''; try { col = (typeof curAccent !== 'undefined' && curAccent) || ''; } catch (e) {}
+var fz = isFrozen(k) ? 1 : 0, all = tasksOn(k);
+(cfg.categories || []).forEach(function (c) {
+var its = all.filter(function (x) { return x.t.cat === c.id; });
+function tier(x) { return x.t.doneDay === k ? 1 : ((x.t.miss && k in x.t.miss) ? 2 : 0); }
+its.sort(function (a, b) { return tier(a) - tier(b); });
+var left = 0;
+var arr = its.map(function (x) {
+var t = x.t, done = t.doneDay === k, miss = !done && !!(t.miss && k in t.miss), age = diffDays(k, stepBase(t)) + 1;
+if (!done && !miss) left++;
+var ttl = hasSteps(t) ? (t.doneDay === k && (t.si || 0) >= t.steps.length ? t.title : t.steps[Math.min(t.si || 0, t.steps.length - 1)]) : t.title;
+return { i: 't:' + x.id, t: String(ttl || ''), m: (!done && age > 1 && !t.nocarry) ? '×' + (age - 1) : '', e: '', a: '', s: done ? 1 : miss ? 3 : 0, q: 0, ic: (t.icon && ICONS[t.icon]) ? t.icon : '' };
+});
+out.push({ id: 'c:' + c.id, t: String(c.title || ''), c: col, n: left, g: 0, z: fz, it: arr });
+});
 }
 var iconSent = {};
 function sendIcons(a, o) {
@@ -11081,8 +11265,28 @@ img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 } catch (e) { iconSent[key] = 0; }
 }); }); });
 }
+function tapTask(k, tid) {
+var t = tasks[tid]; if (!t || isFrozen(k)) return;
+t.miss = t.miss || {};
+if (hasSteps(t)) {
+var lastStep = t.steps.length - 1;
+if (t.doneDay === k) { t.doneDay = null; t.doneAt = null; t.si = lastStep; t.sb = addDays(k, -((t.sc && t.sc[lastStep]) || 0)); }
+else if (k in t.miss) delete t.miss[k];
+else {
+var cur = Math.min(t.si || 0, lastStep);
+t.sc = t.sc || {}; t.sc[cur] = stepAge(t, k); t.si = cur + 1; t.sb = addDays(k, -(t.sc[t.si] || 0));
+if (t.si > lastStep) { t.doneDay = k; t.doneAt = Date.now(); }
+}
+}
+else if (t.doneDay === k) { t.doneDay = null; t.doneAt = null; t.miss[k] = ''; }
+else if (k in t.miss) delete t.miss[k];
+else { t.doneDay = k; t.doneAt = Date.now(); }
+touch('t_' + tid);
+if (k === view) { try { renderTasks(); } catch (e) {} }
+}
 function tap(op) {
 var k = op && op.k, fid = op && op.f; if (!k || !fid) return;
+if (fid.indexOf('t:') === 0) { tapTask(k, fid.slice(2)); return; }
 var qf0 = cfg.foundation.filter(function (x) { return x.id === fid; })[0]; if (!qf0) return;
 if (blockFrozen(k, blockOfFid(fid, k))) return;
 var d = ensureDay(k); d.done = d.done || {}; d.miss = d.miss || {};
@@ -11292,7 +11496,7 @@ held = true; var ww = wrap; stop();
 if (navigator.vibrate) try { navigator.vibrate(12); } catch (x) {}
 var inp = ww && ww.querySelector('input'); if (inp) inp.blur();
 openPlanned();
-}, 1500);
+}, 500);
 });
 sec.addEventListener('pointermove', function (e) { if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) stop(); });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { sec.addEventListener(n, function (e) { if (timer) stop(); }); });
@@ -11334,6 +11538,7 @@ var nv = ne.value.trim().slice(0, 3000);
 if (nv) nt.note = nv; else delete nt.note;
 touch('t_' + nli.dataset.id);
 var nb = nli.querySelector('[data-act="note"]'); if (nb) nb.classList.toggle('has', !!nt.note && noteFor !== nli.dataset.id);
+var ncb = nli.querySelector('.ncopy'); if (ncb) ncb.classList.toggle('empty', !nt.note);
 return;
 }
 var el = e.target.closest('[data-change="rename"]');
@@ -12090,11 +12295,11 @@ renderAll();
 }
 $('#jump').addEventListener('click', function () { setView(todayKey(), true); });
 function openSheet(el, opener) {
-if (el.id === 'monthSheet') { openStat = {}; monthPage = 0; monthFull = false; buildMonth(); } else if (el.id === 'setSheet') renderSettings(); else if (el.id === 'accSheet') renderAcc(); else if (el.id === 'finalSheet') buildFinal(); else if (el.id === 'arcSheet') { try { arcWinBuild(); } catch (e) { try { var ac = document.getElementById('arcCat'); if (ac) ac.innerHTML = '<p class="hint">Не получилось показать архив. Закрой окно и открой снова.</p>'; } catch (e2) {} } }
+if (el.id === 'monthSheet') { openStat = {}; monthPage = 0; monthFull = false; buildMonth(); } else if (el.id === 'setSheet') renderSettings(); else if (el.id === 'accSheet') renderAcc(); else if (el.id === 'ayMeSheet' && window.ayMeRender) window.ayMeRender(); else if (el.id === 'aySetSheet' && window.aySetRender) window.aySetRender(); else if (el.id === 'finalSheet') buildFinal(); else if (el.id === 'arcSheet') { try { arcWinBuild(); } catch (e) { try { var ac = document.getElementById('arcCat'); if (ac) ac.innerHTML = '<p class="hint">Не получилось показать архив. Закрой окно и открой снова.</p>'; } catch (e2) {} } }
 el.scrollTop = 0;
 el.classList.add('open');
 el.setAttribute('aria-hidden', 'false');
-el._under = (el.id === 'accSheet') ? openSheetEl : null;
+el._under = (el.id === 'accSheet' || el.id === 'aySetSheet' || el.id === 'ayMeSheet') ? openSheetEl : null;
 openSheetEl = el; sheetOpener = opener;
 updateInert();
 setTimeout(function () { var c = el.querySelector('[data-close]'); if (c) c.focus(); }, 60);
@@ -12783,7 +12988,6 @@ else h += '<div class="srow ncrow"><form class="addrow tadd ncform' + (sset.ncFr
 }
 h += '</div>';
 h += notifHtml();
-if (aiAllowed()) h += meHtml();
 h += '<div class="sset"><div class="sec-head"><h2>О приложении</h2></div><p class="hint">Версия ' + APP_VERSION + '</p><button class="btn" type="button" data-ver="1" style="align-self:flex-start">История версий</button><p class="hint" style="margin-top:10px"><a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">Политика конфиденциальности</a><br><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">Условия использования</a><br><a href="delete-account.html" target="_blank" rel="noopener" style="color:inherit">Удаление аккаунта</a></p></div>';
 if (sset.msg) h += '<p class="hint" role="status" style="color:var(--mask)">' + esc(sset.msg) + '</p>';
 var srPrev = startRowsNow();
@@ -13033,13 +13237,16 @@ return h + '</div>';
 }
 function meClick(s) {
 var m = cfg.me || (cfg.me = normMe(null));
-if (s === 'me-notes') { m.notes = !m.notes; touch('config'); renderSettings(); return; }
+if (s === 'me-notes') { m.notes = !m.notes; touch('config'); window.ayMeRender(); return; }
 if (s === 'me-clear') {
-askConfirm({ title: NT('Стереть всё о себе?', 'Erase everything about you?', 'Wymazać wszystko o Tobie?'), text: NT('Эйла перестанет это знать. Заметки по дням останутся.', 'Ayla will no longer know it. Your day notes stay.', 'Ayla przestanie to wiedzieć. Notatki dnia zostaną.'), yesLabel: NT('Стереть', 'Erase', 'Wymaż'), noLabel: NT('Оставить', 'Keep', 'Zostaw'), onYes: function () { var keep = m.notes; cfg.me = normMe(null); cfg.me.notes = keep; touch('config'); renderSettings(); } });
+askConfirm({ title: NT('Стереть всё о себе?', 'Erase everything about you?', 'Wymazać wszystko o Tobie?'), text: NT('Эйла перестанет это знать. Заметки по дням останутся.', 'Ayla will no longer know it. Your day notes stay.', 'Ayla przestanie to wiedzieć. Notatki dnia zostaną.'), yesLabel: NT('Стереть', 'Erase', 'Wymaż'), noLabel: NT('Оставить', 'Keep', 'Zostaw'), onYes: function () { var keep = m.notes; cfg.me = normMe(null); cfg.me.notes = keep; touch('config'); window.ayMeRender(); } });
 }
 }
 var meT = 0;
-$('#setBody').addEventListener('input', function (e) {
+window.ayMeRender = function () { var b = $('#ayMeBody'); if (!b || !cfg) return; $('#ayMeLab').textContent = NT('Эйла', 'Ayla', 'Ayla'); b.innerHTML = meHtml(); };
+window.aySetRender = function () { $('#aySetLab').textContent = NT('Настройки Эйлы', 'Ayla settings', 'Ustawienia Ayli'); $('#aySetH').textContent = NT('Кастомизация', 'Customization', 'Personalizacja'); $('#aySetCol').textContent = NT('Цвет Эйлы', 'Ayla colour', 'Kolor Ayli'); if (window.aylaColPaint) window.aylaColPaint(); };
+$('#ayMeBody').addEventListener('click', function (e) { var b = e.target.closest('[data-s]'); if (b && b.dataset.s.indexOf('me-') === 0) meClick(b.dataset.s); });
+document.addEventListener('input', function (e) {
 var i = e.target.closest && e.target.closest('[data-me]'); if (!i || !cfg) return;
 var m = cfg.me || (cfg.me = normMe(null)), k = i.dataset.me;
 m[k] = k === 'text' ? i.value.slice(0, 800) : i.value.slice(0, +i.maxLength || 200);
@@ -17320,10 +17527,10 @@ btn.addEventListener('click', function (e) { if (Date.now() - held < 700) { e.st
 (function () {
 var btn = $('#aylaFab'); if (!btn) return;
 btn.setAttribute('aria-label', L3('Пространства: удерживай', 'Spaces: hold', 'Przestrzenie: przytrzymaj'));
-var HOLD = 1000, tm = 0, on = false, sx = 0, sy = 0;
+var HOLD = 1000, tm = 0, on = false, sx = 0, sy = 0, held = 0;
 function stop() { on = false; clearTimeout(tm); btn.classList.remove('holding'); }
 btn.addEventListener('pointerdown', function (e) { if (e.button) return; on = true; sx = e.clientX; sy = e.clientY; btn.classList.add('holding'); tm = setTimeout(function () {
-stop(); try { if (navigator.vibrate) navigator.vibrate(25); } catch (x) {}
+stop(); held = Date.now(); setAyOpen(false); try { if (navigator.vibrate) navigator.vibrate(25); } catch (x) {}
 if (btn.animate && !reduce) btn.animate([{ transform: 'scale(1.1)', filter: 'brightness(1.9)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 650, easing: 'cubic-bezier(.2,.7,.25,1)' });
 calWake();
 window.spOpen('ai');
@@ -17338,10 +17545,19 @@ btn.addEventListener('pointermove', function (e) { if (on && Math.hypot(e.client
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { btn.addEventListener(n, function () { if (on) stop(); }); });
 btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 var wrap = $('#aylaFabW'), bs = $('#botSheet'), sx = 0, sy = 0, ok = false;
-function sw(dx, dy, min) { if (Math.abs(dx) < min || Math.abs(dx) < Math.abs(dy) * 1.5) return; wrap.classList.toggle('away', dx > 0); }
-bs.addEventListener('touchstart', function (e) { var t = e.touches[0]; sx = t.clientX; sy = t.clientY; ok = e.touches.length === 1 && !e.target.closest('input,textarea,select,#aylaFab'); }, { passive: true });
+function sw(dx, dy, min) { if (Math.abs(dx) < min || Math.abs(dx) < Math.abs(dy) * 1.5) return; wrap.classList.toggle('away', dx > 0); if (dx > 0) setAyOpen(false); }
+function setAyOpen(v) { wrap.classList.toggle('open', v); btn.setAttribute('aria-expanded', v ? 'true' : 'false'); }
+btn.setAttribute('aria-label', L3('Меню: нажми; пространства: удерживай', 'Menu: tap; spaces: hold', 'Menu: dotknij; przestrzenie: przytrzymaj'));
+$('#aySetBtn').setAttribute('aria-label', L3('Настройки Эйлы', 'Ayla settings', 'Ustawienia Ayli'));
+$('#ayMeBtn').setAttribute('aria-label', L3('О себе', 'About me', 'O mnie'));
+btn.addEventListener('click', function () { if (Date.now() - held < 700) return; setAyOpen(!wrap.classList.contains('open')); });
+$('#aySetBtn').addEventListener('click', function (e) { setAyOpen(false); openSheet($('#aySetSheet'), e.currentTarget); });
+$('#ayMeBtn').addEventListener('click', function (e) { setAyOpen(false); openSheet($('#ayMeSheet'), e.currentTarget); });
+bs.addEventListener('click', function (e) { if (wrap.classList.contains('open') && !e.target.closest('#aylaFabW')) setAyOpen(false); });
+new MutationObserver(function () { if (!bs.classList.contains('open')) setAyOpen(false); }).observe(bs, { attributes: true, attributeFilter: ['class'] });
+bs.addEventListener('touchstart', function (e) { var t = e.touches[0]; sx = t.clientX; sy = t.clientY; ok = e.touches.length === 1 && !e.target.closest('input,textarea,select,#aylaFabW'); }, { passive: true });
 bs.addEventListener('touchend', function (e) { if (!ok) return; ok = false; var t = e.changedTouches[0]; sw(t.clientX - sx, t.clientY - sy, 60); }, { passive: true });
-bs.addEventListener('mousedown', function (e) { sx = e.clientX; sy = e.clientY; ok = e.button === 0 && !e.target.closest('input,textarea,select,a,#aylaFab,#botSend'); });
+bs.addEventListener('mousedown', function (e) { sx = e.clientX; sy = e.clientY; ok = e.button === 0 && !e.target.closest('input,textarea,select,a,#aylaFabW,#botSend'); });
 bs.addEventListener('mouseup', function (e) { if (!ok) return; ok = false; sw(e.clientX - sx, e.clientY - sy, 80); });
 })();
 (function () {
@@ -17854,7 +18070,7 @@ function act(a, b) {
   else if (a === 'day') {
     var d = +b.dataset.d, cur = it.wd ? it.wd.slice() : [0, 1, 2, 3, 4, 5, 6], k = cur.indexOf(d);
     if (k >= 0) { if (cur.length > 1) cur.splice(k, 1); } else cur.push(d);
-    it.wd = cur.length === 7 ? null : cur; b.classList.toggle('on', cur.indexOf(d) >= 0);
+    it.wd = cur.length === 7 ? null : cur; b.classList.toggle('on', cur.indexOf(d) >= 0); persist();
   }
   else if (a === 'rm') trashTap(b, it);
 }
@@ -17902,8 +18118,8 @@ function load() {
 }
 window.nfxMount = function () {
   var el = document.getElementById('nroot'); if (!el) return;
-  load(); N.open = false; N.panel = null; N.back = false;
-  N.items.forEach(function (it) { it.tOpen = it.dOpen = it.tFresh = it.dFresh = false; });
+  load(); N.panel = null; N.back = false; N.formFresh = false;
+  N.items.forEach(function (it) { it.tFresh = it.dFresh = false; });
   rndr();
 };
 window.nfxBoot = function () { load(); if (loaded) toNative(snap()); };
@@ -18095,4 +18311,5 @@ form.nform{position:relative}.nplus{position:absolute;left:0;top:0;width:44px;he
 
 </style>
 <script>if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { window.addEventListener('load', function () { try { navigator.serviceWorker.register('./sw.js').catch(function () {}); } catch (e) {} }); }</script>
+<script>if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0 && /index_bridge\.html$/.test(location.pathname)) { window.addEventListener('load', function () { try { navigator.serviceWorker.register('./sw-bridge.js', { scope: './index_bridge.html' }).catch(function () {}); } catch (e) {} }); }</script>
 </body></html>
